@@ -10,280 +10,345 @@ import "component"
 ShellRoot {
     id: root
     property bool popupOpen: false
+    property bool barVisible: true
     Component.onCompleted: {
         Quickshell.iconTheme = "breeze-dark";
+    }
+
+    IpcHandler {
+        target: "bar"
+        function toggle(): void {
+            root.barVisible = !root.barVisible;
+        }
+        function show(): void {
+            root.barVisible = true;
+        }
+        function hide(): void {
+            root.barVisible = false;
+        }
     }
 
     property var sidebarThickness: 32
     VolumeOSD {}
     BrightnessOSD {}
     // NotificationPopups {}
+    Variants {
+        model: Quickshell.screens
 
-    PanelWindow {
-        id: shellRootId
-        // screen: Quickshell.screens.find(s => s.name === "eDP-1")
-        screen: Quickshell.screens.find(s => s.name === "HDMI-A-2")
-        anchors.top: true
-        anchors.bottom: false
-        anchors.left: true
-        anchors.right: true
-        exclusiveZone: root.sidebarThickness
-        implicitHeight: root.sidebarThickness
-        WlrLayershell.namespace: "bar"
-        margins {
-            top: 4
-            left: 10
-            right: 10
-            bottom: 2
-        }
-        color: "transparent"
-
-        Rectangle {
-            id: leftSideBarRect
-            height: parent.height
-            width: parent.width
+        PanelWindow {
+            id: shellRootId
+            required property var modelData
+            visible: root.barVisible
+            screen: modelData
+            // screen: Quickshell.screens.find(s => s.name === "eDP-1")
+            // screen: Quickshell.screens.find(s => s.name === "HDMI-A-2")
+            anchors.top: true
+            anchors.bottom: false
+            anchors.left: true
+            anchors.right: true
+            exclusiveZone: root.sidebarThickness
+            implicitHeight: root.sidebarThickness
+            WlrLayershell.namespace: "bar"
+            margins {
+                top: 4
+                left: 10
+                right: 10
+                bottom: 2
+            }
             color: "transparent"
-            radius: 0
 
-            // gradient: Gradient {
-            //     // orientation: Gradient.Horizontal
-            //     GradientStop {
-            //         position: 0.0
-            //         color: "#4a1b26"
-            //     }
-            //     GradientStop {
-            //         position: 0.7
-            //         color: "#1a1b26"
-            //     }
-            //     GradientStop {
-            //         position: 1.0
-            //         color: "#4a1b26"
-            //     }
-            // }
+            Rectangle {
+                id: leftSideBarRect
+                height: parent.height
+                width: parent.width
+                color: "transparent"
+                radius: 0
 
-            RowLayout {
-                id: wsLayout
-                // required property int index
-                anchors.fill: parent
-                spacing: 0
+                // gradient: Gradient {
+                //     // orientation: Gradient.Horizontal
+                //     GradientStop {
+                //         position: 0.0
+                //         color: "#4a1b26"
+                //     }
+                //     GradientStop {
+                //         position: 0.7
+                //         color: "#1a1b26"
+                //     }
+                //     GradientStop {
+                //         position: 1.0
+                //         color: "#4a1b26"
+                //     }
+                // }
 
-                Item {
-                    Layout.fillWidth: true
-                    Layout.preferredWidth: 1      // same as the right zone = equal share
-                    Layout.fillHeight: true
-                    clip: true
+                RowLayout {
+                    id: wsLayout
+                    // required property int index
+                    anchors.fill: parent
+                    spacing: 0
 
-                    RowLayout {
-                        anchors.fill: parent
-                        spacing: 0
+                    Item {
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 1      // same as the right zone = equal share
+                        Layout.fillHeight: true
+                        clip: true
 
-                        Rectangle {
-                            Layout.alignment: Qt.AlignVCenter
-                            color: 'transparent'
-                            // Layout.fillWidth: true
-                            Layout.preferredWidth: workspacesItem.dynamicWidth
+                        RowLayout {
+                            anchors.fill: parent
+                            spacing: 0
 
-                            Layout.fillHeight: true
-                            Layout.minimumHeight: 15
-                            Layout.preferredHeight: 28
+                            Rectangle {
+                                Layout.alignment: Qt.AlignVCenter
+                                color: 'transparent'
+                                // Layout.fillWidth: true
+                                Layout.preferredWidth: workspacesItem.dynamicWidth
 
-                            Workspaces {
-                                id: workspacesItem
-                            }
+                                Layout.fillHeight: true
+                                Layout.minimumHeight: 15
+                                Layout.preferredHeight: 28
 
-                            Behavior on Layout.preferredWidth {
-                                NumberAnimation {
-                                    duration: 150
-                                    easing.type: Easing.InOutQuad
+                                Workspaces {
+                                    id: workspacesItem
                                 }
-                            }
-                        }
 
-                        Rectangle {
-                            id: secRect
-                            Layout.alignment: Qt.AlignVCenter
-                            color: 'transparent'
-                            Layout.preferredWidth: cpuMon.contentWidth
-                            Layout.fillHeight: true
-                            Layout.minimumHeight: 15
-                            Layout.preferredHeight: 28
-                            Layout.leftMargin: 3
-
-                            Behavior on Layout.preferredWidth {
-                                NumberAnimation {
-                                    duration: 150
-                                    easing.type: Easing.InOutQuad
+                                Behavior on Layout.preferredWidth {
+                                    NumberAnimation {
+                                        duration: 150
+                                        easing.type: Easing.InOutQuad
+                                    }
                                 }
                             }
 
-                            CpuMonitor {
-                                id: cpuMon
-                            }
-                        }
+                            Rectangle {
+                                id: secRect
+                                Layout.alignment: Qt.AlignVCenter
+                                color: 'transparent'
+                                Layout.preferredWidth: cpuMon.contentWidth
+                                Layout.fillHeight: true
+                                Layout.minimumHeight: 15
+                                Layout.preferredHeight: 28
+                                Layout.leftMargin: 3
 
-                        Rectangle {
-                            id: tempRow
-                            Layout.alignment: Qt.AlignVCenter
-                            color: 'transparent'
-                            Layout.preferredWidth: tempMon.contentWidth
-                            Layout.fillHeight: true
-                            Layout.minimumHeight: 15
-                            Layout.preferredHeight: 28
-                            Layout.leftMargin: 0
+                                Behavior on Layout.preferredWidth {
+                                    NumberAnimation {
+                                        duration: 150
+                                        easing.type: Easing.InOutQuad
+                                    }
+                                }
 
-                            Behavior on Layout.preferredWidth {
-                                NumberAnimation {
-                                    duration: 150
-                                    easing.type: Easing.InOutQuad
+                                CpuMonitor {
+                                    id: cpuMon
                                 }
                             }
 
-                            CPUTemp {
-                                id: tempMon
-                            }
-                        }
+                            Rectangle {
+                                id: tempRow
+                                Layout.alignment: Qt.AlignVCenter
+                                color: 'transparent'
+                                Layout.preferredWidth: tempMon.contentWidth
+                                Layout.fillHeight: true
+                                Layout.minimumHeight: 15
+                                Layout.preferredHeight: 28
+                                Layout.leftMargin: 0
 
-                        Rectangle {
-                            Layout.alignment: Qt.AlignVCenter
-                            color: 'transparent'
-                            Layout.preferredWidth: ramMon.contentWidth
-                            Layout.fillHeight: true
-                            Layout.minimumHeight: 15
-                            Layout.preferredHeight: 28
-                            Layout.leftMargin: 0
+                                Behavior on Layout.preferredWidth {
+                                    NumberAnimation {
+                                        duration: 150
+                                        easing.type: Easing.InOutQuad
+                                    }
+                                }
 
-                            Behavior on Layout.preferredWidth {
-                                NumberAnimation {
-                                    duration: 150
-                                    easing.type: Easing.InOutQuad
+                                CPUTemp {
+                                    id: tempMon
                                 }
                             }
 
-                            RamUsage {
-                                id: ramMon
-                            }
-                        }
+                            Rectangle {
+                                Layout.alignment: Qt.AlignVCenter
+                                color: 'transparent'
+                                Layout.preferredWidth: ramMon.contentWidth
+                                Layout.fillHeight: true
+                                Layout.minimumHeight: 15
+                                Layout.preferredHeight: 28
+                                Layout.leftMargin: 0
 
-                        Rectangle {
-                            Layout.alignment: Qt.AlignVCenter
-                            color: 'transparent'
+                                Behavior on Layout.preferredWidth {
+                                    NumberAnimation {
+                                        duration: 150
+                                        easing.type: Easing.InOutQuad
+                                    }
+                                }
 
-                            // fixed slot: height is fixed, width follows the icons, capped at 570
-                            Layout.preferredWidth: activeApps.implicitWidth
-                            Layout.maximumWidth: 570
-                            Layout.preferredHeight: 28
-                            Layout.fillHeight: true
-                            Layout.minimumHeight: 15
-                            Layout.leftMargin: 4
-
-                            Behavior on Layout.preferredWidth {
-                                NumberAnimation {
-                                    duration: 150
-                                    easing.type: Easing.InOutQuad
+                                RamUsage {
+                                    id: ramMon
                                 }
                             }
 
-                            ActiveApps {
-                                id: activeApps
-                            }
-                        }
+                            Rectangle {
+                                Layout.alignment: Qt.AlignVCenter
+                                color: 'transparent'
 
-                        Item {
-                            Layout.fillWidth: true
+                                // fixed slot: height is fixed, width follows the icons, capped at 570
+                                Layout.preferredWidth: activeApps.implicitWidth
+                                Layout.maximumWidth: 570
+                                Layout.preferredHeight: 28
+                                Layout.fillHeight: true
+                                Layout.minimumHeight: 15
+                                Layout.leftMargin: 4
+
+                                Behavior on Layout.preferredWidth {
+                                    NumberAnimation {
+                                        duration: 150
+                                        easing.type: Easing.InOutQuad
+                                    }
+                                }
+
+                                ActiveApps {
+                                    id: activeApps
+                                }
+                            }
+
+                            Item {
+                                Layout.fillWidth: true
+                            }
                         }
                     }
-                }
-                Item {
-                    Layout.fillWidth: true
-                    Layout.preferredWidth: 1
-                    Layout.fillHeight: true
-                    clip: true
-                    DateTime {
-                        anchors.centerIn: parent
-                        // Layout.alignment: Qt.AlignHCenter
+                    Item {
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 1
+                        Layout.fillHeight: true
+                        clip: true
+                        DateTime {
+                            anchors.centerIn: parent
+                            // Layout.alignment: Qt.AlignHCenter
+                        }
                     }
-                }
-                Item {
-                    Layout.fillWidth: true
-                    Layout.preferredWidth: 1
-                    Layout.fillHeight: true
-                    clip: true
+                    Item {
+                        Layout.fillWidth: true
+                        Layout.preferredWidth: 1
+                        Layout.fillHeight: true
+                        clip: true
 
-                    RowLayout {
-                        anchors.fill: parent
-                        spacing: 4
-                        Item {
-                            Layout.fillWidth: true
-                        }   // pushes future modules to the right edge
-                        // ...network, volume, battery, etc. go here later...
+                        RowLayout {
+                            anchors.fill: parent
+                            spacing: 4
+                            Item {
+                                Layout.fillWidth: true
+                            }   // pushes future modules to the right edge
+                            // ...network, volume, battery, etc. go here later...
 
-                        Brightness {
-                            Layout.alignment: Qt.AlignVCenter
-                        }
+                            Rectangle {
+                                Layout.alignment: Qt.AlignVCenter
+                                color: 'transparent'
+                                Layout.preferredWidth: netMon.contentWidth
+                                Layout.preferredHeight: 28
+                                Layout.leftMargin: 4
 
-                        Volume {
-                            Layout.alignment: Qt.AlignVCenter
-                        }
+                                Behavior on Layout.preferredWidth {
+                                    NumberAnimation {
+                                        duration: 150
+                                        easing.type: Easing.InOutQuad
+                                    }
+                                }
 
-                        BluetoothButton {
-                            Layout.alignment: Qt.AlignVCenter
-                        }
+                                NetSpeed {
+                                    id: netMon
+                                }
+                            }
+                            Brightness {
+                                Layout.alignment: Qt.AlignVCenter
+                            }
 
-                        WarpButton {
-                            Layout.alignment: Qt.AlignVCenter
-                        }
+                            Volume {
+                                Layout.alignment: Qt.AlignVCenter
+                            }
 
-                        Rectangle {
-                            Layout.alignment: Qt.AlignVCenter
-                            color: 'transparent'
-                            Layout.preferredWidth: wifiMon.contentWidth
-                            Layout.preferredHeight: 28
-                            Layout.leftMargin: 4
+                            BluetoothButton {
+                                Layout.alignment: Qt.AlignVCenter
+                            }
 
-                            Behavior on Layout.preferredWidth {
-                                NumberAnimation {
-                                    duration: 150
-                                    easing.type: Easing.InOutQuad
+                            WarpButton {
+                                Layout.alignment: Qt.AlignVCenter
+                            }
+
+                            Rectangle {
+                                Layout.alignment: Qt.AlignVCenter
+                                color: 'transparent'
+                                Layout.preferredWidth: wifiMon.contentWidth
+                                Layout.preferredHeight: 28
+                                Layout.leftMargin: 4
+
+                                Behavior on Layout.preferredWidth {
+                                    NumberAnimation {
+                                        duration: 150
+                                        easing.type: Easing.InOutQuad
+                                    }
+                                }
+
+                                Wifi {
+                                    id: wifiMon
                                 }
                             }
 
-                            Wifi {
-                                id: wifiMon
-                            }
-                        }
+                            Rectangle {
+                                Layout.alignment: Qt.AlignVCenter
+                                color: 'transparent'
+                                Layout.preferredWidth: batMon.contentWidth
+                                Layout.preferredHeight: 28
+                                Layout.leftMargin: 4
+                                visible: true
+                                // visible: batMon.visible
 
-                        Rectangle {
-                            Layout.alignment: Qt.AlignVCenter
-                            color: 'transparent'
-                            Layout.preferredWidth: batMon.contentWidth
-                            Layout.preferredHeight: 28
-                            Layout.leftMargin: 4
-                            visible: true
-                            // visible: batMon.visible
+                                Behavior on Layout.preferredWidth {
+                                    NumberAnimation {
+                                        duration: 150
+                                        easing.type: Easing.InOutQuad
+                                    }
+                                }
 
-                            Behavior on Layout.preferredWidth {
-                                NumberAnimation {
-                                    duration: 150
-                                    easing.type: Easing.InOutQuad
+                                Battery {
+                                    id: batMon
                                 }
                             }
 
-                            Battery {
-                                id: batMon
+                            BarButton {
+                                id: notif
+                                Layout.alignment: Qt.AlignVCenter
+
+                                property int count: 0
+                                property bool dnd: false
+
+                                label: dnd ? "󰂛" : (count > 0 ? "󱅫 " + count : "󰂜")
+                                fontSize: 15
+                                textColor: dnd ? "#565f89" : (count > 0 ? "#7aa2f7" : "#c6d0f5")
+                                command: ["swaync-client", "-t", "-sw"]    // your existing toggle, unchanged
+
+                                Process {
+                                    running: true
+                                    command: ["swaync-client", "-swb"]
+                                    stdout: SplitParser {
+                                        onRead: data => {
+                                            try {
+                                                const j = JSON.parse(data);
+                                                notif.dnd = (j.alt ?? "").startsWith("dnd");
+                                                notif.count = parseInt(j.text) || 0;
+                                            } catch (e) {}
+                                        }
+                                    }
+                                }
                             }
-                        }
 
-                        BarButton {
-                            Layout.alignment: Qt.AlignVCenter
-                            label: "󰂜"
-                            fontSize: 15
-                            command: ["swaync-client", "-t", "-sw"]
-                        }
+                            // BarButton {
+                            //     Layout.alignment: Qt.AlignVCenter
+                            //     label: "󰂜"
+                            //     fontSize: 15
+                            //     command: ["swaync-client", "-t", "-sw"]
+                            // }
 
-                        BarButton {
-                            Layout.alignment: Qt.AlignVCenter
-                            label: "󰐥"
-                            command: ["wlogout"]
+                            BarButton {
+                                Layout.alignment: Qt.AlignVCenter
+                                label: "󰐥"
+                                command: ["wlogout"]
+                            }
                         }
                     }
                 }

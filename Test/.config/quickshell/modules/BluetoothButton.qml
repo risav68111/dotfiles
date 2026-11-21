@@ -22,7 +22,7 @@ BarButton {
              : "#c6d0f5"
 
     // left click: toggle Bluetooth power
-    onClicked: if (adapter) adapter.enabled = !adapter.enabled
+    onClicked: manager.startDetached()
 
     // right click: open the manager
     Process {
@@ -32,6 +32,6 @@ BarButton {
     MouseArea {
         anchors.fill: parent
         acceptedButtons: Qt.RightButton
-        onClicked: manager.startDetached()
+        onClicked: if (bt.adapter) bt.adapter.enabled = !bt.adapter.enabled
     }
 }

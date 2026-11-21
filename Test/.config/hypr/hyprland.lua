@@ -3,6 +3,7 @@ TERMINAL = "kitty"
 FILE_MANAGER = "thunar"
 MENU = "rofi -show drun -theme ~/.config/rofi/themes/drun-translucent.rasi"
 
+hl.env("AQ_DRM_DEVICES", "/dev/dri/intel-igpu")
 -- hl.bind("SUPER" .. " + Q", hl.dsp.exec_cmd(TERMINAL))
 -- enviroment variables
 

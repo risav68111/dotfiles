@@ -48,10 +48,11 @@ Singleton {
             }
         }
     }
+    property bool paused: false
 
     Timer {
         interval: 1200
-        running: true
+        running: !root.paused
         repeat: true
         onTriggered: cpuProc.running = true
     }

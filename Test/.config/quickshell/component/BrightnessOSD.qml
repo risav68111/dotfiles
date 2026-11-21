@@ -7,6 +7,7 @@ Scope {
   id: root
   property bool shouldShowOsd: false
   property real brightness: 0
+  property bool paused: false
 
   // read brightness on start
   Process {
@@ -31,7 +32,7 @@ Scope {
   // watch for brightness changes
   Timer {
     interval: 500
-    running: true
+    running: !root.paused
     repeat: true
     onTriggered: getBrightness.running = true
   }

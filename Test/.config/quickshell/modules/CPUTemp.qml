@@ -33,7 +33,7 @@ Rectangle {
     Text {
         id: tempLabel
         anchors.centerIn: parent
-        text:  ResourceUsage.cpuTemp + "℃  | " + ResourceUsage.gpuTemp + "℃ "
+        text:  Math.round(ResourceUsage.cpuTemp) + "℃ | " + Math.round(ResourceUsage.gpuTemp) + "℃ "
         color: "#c6d0f5"
         font {
             pixelSize: 12

@@ -23,6 +23,9 @@ hl.bind(MAIN_MOD .. " + SHIFT + W", hl.dsp.exec_cmd("~/.config/scripts/wallpaper
 -- )
 hl.bind(MAIN_MOD .." + SHIFT + V", hl.dsp.exec_cmd("qs -p ~/.config/quickshell/clipboard ipc call clipboard toggle")) -- quickshell clipboard
 
+-- Toggle quickshell bar
+hl.bind(MAIN_MOD .. " + B" , hl.dsp.exec_cmd("qs -p ~/.config/quickshell ipc call bar toggle"))
+
 -- hl.bind(MAIN_MOD .. " + SHIFT + V",
 --   hl.dsp.exec_cmd("cliphist list | rofi -dmenu -p \"Clipboard\" | cliphist decode | wl-copy")) -- Clipboard
 
@@ -66,11 +69,9 @@ hl.bind(MAIN_MOD .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
 hl.bind(MAIN_MOD .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }))
 
 
-
 -- Move/resize windows with mainMod + LMB/RMB and dragging
 hl.bind(MAIN_MOD .. " + mouse:272", hl.dsp.window.drag(), { mouse = true })
 hl.bind(MAIN_MOD .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
-
 
 
 -- Laptop multimedia keys for volume and LCD brightness

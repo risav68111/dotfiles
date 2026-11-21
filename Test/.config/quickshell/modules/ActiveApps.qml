@@ -35,6 +35,16 @@ Rectangle {
                 tl.wayland.activate();
         }
 
+        function closeClient(addr) {
+            // console.log("close called:", addr,
+            //           Hyprland.toplevels.values.map(t => t.address + " wayland=" + (t.wayland !== null)));
+            const norm = a => String(a).replace(/^0x/, "").toLowerCase();
+            const tl = Hyprland.toplevels.values.find(t => norm(t.address) === norm(addr));
+            if (tl && tl.wayland)
+                tl.wayland.close();
+            // Hyprland.dispatch('hl.dsp.window.close({ window = "address:' + addr + '" })')
+        }
+
         Process {
             id: clientsProc
             command: ["hyprctl", "clients", "-j"]
@@ -98,7 +108,14 @@ Rectangle {
 
                     MouseArea {
                         anchors.fill: parent
-                        onClicked: appContainer.focusClient(chip.modelData.address)
+                        // onClicked: appContainer.focusClient(chip.modelData.address)
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        onClicked: mouse => {
+                            if (mouse.button === Qt.RightButton)
+                                appContainer.closeClient(chip.modelData.address);
+                            else
+                                appContainer.focusClient(chip.modelData.address);
+                        }
                     }
                 }
             }
