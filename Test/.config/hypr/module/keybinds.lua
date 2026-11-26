@@ -21,7 +21,7 @@ hl.bind(MAIN_MOD .. " + SHIFT + W", hl.dsp.exec_cmd("~/.config/scripts/wallpaper
 --         'rofi -modi "clipboard:$HOME/.config/scripts/cliphist-rofi.sh" -show clipboard -theme ~/.config/rofi/config.rasi'
 --     )
 -- )
-hl.bind(MAIN_MOD .." + SHIFT + V", hl.dsp.exec_cmd("qs -p ~/.config/quickshell/clipboard ipc call clipboard toggle")) -- quickshell clipboard
+hl.bind(MAIN_MOD .." + SHIFT + V", hl.dsp.exec_cmd("qs ipc call clipboard toggle")) -- quickshell clipboard
 
 -- Toggle quickshell bar
 hl.bind(MAIN_MOD .. " + B" , hl.dsp.exec_cmd("qs -p ~/.config/quickshell ipc call bar toggle"))

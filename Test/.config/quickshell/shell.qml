@@ -6,11 +6,27 @@ import QtQuick.Layouts
 import Quickshell.Hyprland
 import "modules"
 import "component"
+import "clipboard"
 
 ShellRoot {
     id: root
     property bool popupOpen: false
     property bool barVisible: true
+    property bool clipboardOpen: false
+
+    IpcHandler {
+        target: "clipboard"
+        function toggle(): void {
+            root.clipboardOpen = !root.clipboardOpen;
+        }
+    }
+
+    LazyLoader {
+        active: root.clipboardOpen
+        Clipboard {
+            onCloseRequested: root.clipboardOpen = false
+        }
+    }
     Component.onCompleted: {
         Quickshell.iconTheme = "breeze-dark";
     }

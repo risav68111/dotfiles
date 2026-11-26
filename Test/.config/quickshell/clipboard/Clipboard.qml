@@ -3,9 +3,15 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Io
 
-ShellRoot {
+// Loaded by shell.qml through a LazyLoader. The component exists only while
+// the clipboard is open, so there is no `shown` flag and no IpcHandler here
+// (shell.qml owns the "clipboard" IPC target and the open/closed state).
+Scope {
     id: root
-    property bool shown: false
+
+    // emitted when the window should go away (Escape, click outside, item picked)
+    signal closeRequested
+
     property var entries: []
     property string query: ""
     property var filtered: entries.filter(e => e.toLowerCase().includes(query.toLowerCase()))
@@ -14,14 +20,8 @@ ShellRoot {
         return /\[\[ binary data .*(png|jpg|jpeg|bmp|gif|webp)/i.test(line);
     }
 
-    IpcHandler {
-        target: "clipboard"
-        function toggle(): void {
-            root.shown = !root.shown;
-            if (root.shown)
-                lister.running = true;
-        }
-    }
+    // The component is created each time the clipboard opens, so load the list now.
+    Component.onCompleted: lister.running = true
 
     // lists entries, and first decodes any images to /tmp/qs-clip/<id>.img
     Process {
@@ -52,8 +52,10 @@ ShellRoot {
 
     function pick(line) {
         copier.command = ["sh", "-c", "printf '%s' \"$1\" | cliphist decode | wl-copy", "sh", line];
-        copier.running = true;
-        root.shown = false;
+        // startDetached: the window (and this Process) is destroyed right after,
+        // and a normal running process would be killed along with it.
+        copier.startDetached();
+        root.closeRequested();
     }
 
     function remove(line) {
@@ -62,7 +64,6 @@ ShellRoot {
     }
 
     PanelWindow {
-        visible: root.shown
         anchors {
             top: true
             bottom: true
@@ -74,18 +75,13 @@ ShellRoot {
         WlrLayershell.layer: WlrLayer.Overlay
         WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 
+        // The window is created already visible, so onVisibleChanged would not fire.
+        Component.onCompleted: Qt.callLater(() => searchInput.forceActiveFocus())
+
         // click outside the box closes
         MouseArea {
             anchors.fill: parent
-            onClicked: root.shown = false
-        }
-
-        onVisibleChanged: {
-            if (visible) {
-                searchInput.text = "";
-                list.currentIndex = 0;
-                searchInput.forceActiveFocus();
-            }
+            onClicked: root.closeRequested()
         }
 
         Rectangle {
@@ -134,7 +130,7 @@ ShellRoot {
 
                     Keys.onPressed: event => {
                         if (event.key === Qt.Key_Escape) {
-                            root.shown = false;
+                            root.closeRequested();
                             event.accepted = true;
                         } else if (event.key === Qt.Key_Down) {
                             list.incrementCurrentIndex();

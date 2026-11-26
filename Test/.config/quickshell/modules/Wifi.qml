@@ -111,6 +111,7 @@ Rectangle {
         id: openNm
         command: ["kitty", "-e", "nmtui"]
     }
+
     MouseArea {
         anchors.fill: parent
         cursorShape: Qt.PointingHandCursor

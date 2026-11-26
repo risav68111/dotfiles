@@ -34,6 +34,7 @@ BarButton {
         id: disconnectProc
         command: ["warp-cli", "disconnect"]
     }
+
     MouseArea {
         anchors.fill: parent
         acceptedButtons: Qt.RightButton
