@@ -36,27 +36,14 @@ HoverSliderChip {
         id: setProc
     }
 
-    Process {
-        id: readProc
-        command: ["sh", "-c", "b=$(ls -d /sys/class/backlight/* 2>/dev/null | head -n1); " + "[ -n \"$b\" ] && echo \"$(cat $b/brightness) $(cat $b/max_brightness)\""]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                const p = text.trim().split(" ");
-                if (p.length < 2) {
-                    br.present = false;
-                    return;
-                }
-                br.present = true;
-                if (!setTimer.running)      // don't fight the slider while dragging
-                    br.value = parseFloat(p[0]) / parseFloat(p[1]);
-            }
-        }
-    }
-    Timer {
+    Poller {
         interval: 1500
-        running: true
-        repeat: true
-        triggeredOnStart: true
-        onTriggered: readProc.running = true
+        script: "b=$(ls -d /sys/class/backlight/* 2>/dev/null | head -n1); " + "[ -n \"$b\" ] && echo \"$(cat $b/brightness) $(cat $b/max_brightness)\""
+        onResult: out => {
+            const p = out.split(" ");
+            br.present = p.length >= 2;
+            if (br.present && !setTimer.running)      // don't fight the slider while dragging
+                br.value = parseFloat(p[0]) / parseFloat(p[1]);
+        }
     }
 }

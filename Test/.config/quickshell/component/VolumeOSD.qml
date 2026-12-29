@@ -12,10 +12,15 @@ Scope {
         objects: [Pipewire.defaultAudioSink]
     }
 
+    property bool ready: false
+Timer {interval: 1000; running: true; onTriggered: volumeRoot.ready = true}
     Connections {
-        target: Pipewire.defaultAudioSink?.audio
+        target: Pipewire.defaultAudioSink?.audio ?? null
 
         function onVolumeChanged() {
+            if (!volumeRoot.ready) {
+                return;
+            }
             volumeRoot.shouldShowOsd = true;
             hideTimer.restart();
         }

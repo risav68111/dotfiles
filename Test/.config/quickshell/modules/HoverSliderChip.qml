@@ -12,7 +12,7 @@ Rectangle {
     property real step: 0.05
 
     signal valueRequested(real v)           // user wants a new value
-    signal iconClicked()
+    signal iconClicked
 
     property bool open: false
     readonly property bool hovering: mouse.containsMouse || popHover.hovered
@@ -33,17 +33,25 @@ Rectangle {
 
     implicitWidth: Math.max(28, label.implicitWidth + 20)
     implicitHeight: 28
-    radius: 6
-    color: "#1a1b26"
-    opacity: hovering ? 0.95 : 0.75
-    Behavior on opacity { NumberAnimation { duration: 200 } }
+    radius: height / 2
+    color: hovering ? "#2f334d" : "#1a1b26"  
+    opacity: hovering ? 0.85 : 1
+    Behavior on opacity {
+        NumberAnimation {
+            duration: 200
+        }
+    }
 
     Text {
         id: label
         anchors.centerIn: parent
         text: chip.icon + " " + Math.round(chip.value * 100) + "%"
         color: chip.textColor
-        font { pixelSize: 12; bold: true; family: "JetBrainsMono Nerd Font" }
+        font {
+            pixelSize: 12
+            bold: true
+            family: "JetBrainsMono Nerd Font"
+        }
     }
 
     MouseArea {
@@ -70,13 +78,15 @@ Rectangle {
         Item {
             anchors.fill: parent
 
-            HoverHandler { id: popHover }
+            HoverHandler {
+                id: popHover
+            }
 
             // 6px of transparent padding on top keeps hover continuous between chip and popup
             Rectangle {
                 anchors.fill: parent
                 anchors.topMargin: 6
-                radius: 10
+                radius: height / 2
                 color: "#e61a1b26"
                 border.width: 1
                 border.color: "#33c6d0f5"
@@ -90,7 +100,10 @@ Rectangle {
                     Text {
                         text: chip.icon
                         color: chip.textColor
-                        font { pixelSize: 16; family: "JetBrainsMono Nerd Font" }
+                        font {
+                            pixelSize: 16
+                            family: "JetBrainsMono Nerd Font"
+                        }
                     }
 
                     Item {
@@ -104,7 +117,7 @@ Rectangle {
                             width: parent.width
                             height: 8
                             radius: 4
-                            color: "#2a2b3a"
+                            color: popHover ? "#1a1b26" : "#2f334d"
 
                             Rectangle {
                                 width: parent.width * chip.value
@@ -117,7 +130,9 @@ Rectangle {
                         Rectangle {                       // knob
                             x: track.width * chip.value - width / 2
                             anchors.verticalCenter: parent.verticalCenter
-                            width: 14; height: 14; radius: 7
+                            width: 14
+                            height: 14
+                            radius: 7
                             color: "#c6d0f5"
                         }
 
@@ -127,7 +142,10 @@ Rectangle {
                                 chip.valueRequested(Math.max(0, Math.min(1, x / width)));
                             }
                             onPressed: m => setFrom(m.x)
-                            onPositionChanged: m => { if (pressed) setFrom(m.x); }
+                            onPositionChanged: m => {
+                                if (pressed)
+                                    setFrom(m.x);
+                            }
                             onWheel: w => {
                                 const d = w.angleDelta.y > 0 ? chip.step : -chip.step;
                                 chip.valueRequested(Math.max(0, Math.min(1, chip.value + d)));
@@ -138,7 +156,10 @@ Rectangle {
                     Text {
                         text: Math.round(chip.value * 100) + "%"
                         color: chip.textColor
-                        font { pixelSize: 12; bold: true }
+                        font {
+                            pixelSize: 12
+                            bold: true
+                        }
                         Layout.preferredWidth: 32
                         horizontalAlignment: Text.AlignRight
                     }

@@ -1,201 +1,234 @@
+import Quickshell
 import QtQuick
-import QtQuick.Layouts
+import QtQuick.Controls
 
 Rectangle {
     id: dateTime
-    property var color_on_hover: "#1a3b30"
-    // anchors.centerIn: parent
-    height: 32
-    width: 130
-    color: color_on_hover
-    radius: 30
 
-    RowLayout {
-        id: subDateTime
-        anchors.centerIn: parent
-        // Layout.alignment: Qt.AlignHCenter
-        spacing: 2
-        Layout.leftMargin: 12
-        Layout.rightMargin: 12
-        // anchors.leftMargin: 12
-        // anchors.rightMargin: 12
-        property int fontPixelSize: 9
-        height: parent.height
+    property bool use12h: false // click the clock to switch
+    readonly property string shortFormat: use12h ? "hh:mm AP" : "HH:mm"
+    readonly property string longFormat: use12h ? "hh:mm:ss AP" : "HH:mm:ss"
 
-        function pad(n) {
-            return String(n).padStart(2, '0');
-        }
+    readonly property date now: clock.date
+    readonly property int dayOfYear: (Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) - Date.UTC(now.getFullYear(), 0, 0)) / 86400000
+    readonly property int daysInYear: (Date.UTC(now.getFullYear() + 1, 0, 1) - Date.UTC(now.getFullYear(), 0, 1)) / 86400000
+    readonly property int daysLeft: daysInYear - dayOfYear
+
+    // the current wall-clock time at a UTC offset, whatever the system time zone is
+    function inZone(offsetMinutes) {
+        return new Date(now.getTime() + (offsetMinutes + now.getTimezoneOffset()) * 60000);
+    }
+
+    // ISO 8601 week number (weeks start on Monday)
+    function isoWeek(d) {
+        const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
+        t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));
+        return Math.ceil(((t.getTime() - Date.UTC(t.getUTCFullYear(), 0, 1)) / 86400000 + 1) / 7);
+    }
+
+    implicitWidth: content.implicitWidth + 8
+    implicitHeight: 32
+    width: implicitWidth
+    height: implicitHeight
+    radius: height / 2 
+    color: "#1a1b26"
+
+    SystemClock {
+        id: clock
+        precision: SystemClock.Seconds
+    }
+
+    HoverHandler {
+        id: hover
+    }
+
+    // same square-cornered tile as the active apps
+    component Tile: Rectangle {
+        property alias text: label.text
+        property alias textColor: label.color
+
+        width: label.implicitWidth + 10
+        height: 28
+        radius: height / 2
+        color: hover.hovered ? "#2f334d" : "#1a1b26"
 
         Text {
-            Layout.alignment: Qt.AlignHCenter
-            color: "#0db947"
+            id: label
+            anchors.centerIn: parent
             font {
-                pixelSize: parent.fontPixelSize + 3
+                pixelSize: 12
                 bold: true
-            }
-            text: subDateTime.pad(new Date().getHours()) + ":" + subDateTime.pad(new Date().getMinutes())
-            horizontalAlignment: Text.AlignHCenter
-            Timer {
-                interval: 1000
-                running: true
-                repeat: true
-                onTriggered: parent.text = subDateTime.pad(new Date().getHours()) + " : " + subDateTime.pad(new Date().getMinutes())
-            }
-        }
-
-        Text {
-            Layout.alignment: Qt.AlignHCenter
-            padding: 0
-            color: "#a49f99"
-            font {
-                pixelSize: parent.fontPixelSize + 10
-                // bold: true
-            }
-            text: "⟠"
-        }
-
-        Text {
-            Layout.alignment: Qt.AlignHCenter
-            color: "#7aa2f7"
-            font {
-                pixelSize: parent.fontPixelSize + 2
-                bold: true
-            }
-            text: subDateTime.pad(new Date().getDate())
-            Timer {
-                interval: 1000
-                running: true
-                repeat: true
-                onTriggered: parent.text = subDateTime.pad(new Date().getDate())
-            }
-        }
-
-        Text {
-            Layout.alignment: Qt.AlignHCenter
-            color: "#7aa2f7"
-            font {
-                pixelSize: parent.fontPixelSize + 2
-            }
-            text: "-"
-        }
-
-        Text {
-            Layout.alignment: Qt.AlignHCenter
-            color: "#7aa2f7"
-            font {
-                pixelSize: parent.fontPixelSize + 2
-                bold: true
-            }
-
-            text: subDateTime.pad(new Date().getMonth() + 1)
-            Timer {
-                interval: 1000
-                running: true
-                repeat: true
-                onTriggered: parent.text = subDateTime.pad(new Date().getMonth() + 1)
             }
         }
     }
 
-    // ColumnLayout {
-    //     id: subDateTime
-    //     anchors.fill: parent
-    //     spacing: 2
-    //     anchors.topMargin: 12
-    //     anchors.bottomMargin: 22
-    //     property int fontPixelSize: 8
-    //     height: parent.height
-    //
-    //
-    //     Text {
-    //         Layout.alignment: Qt.AlignHCenter
-    //         color: "#7aa2f7"
-    //         font {
-    //             pixelSize: parent.fontPixelSize + 2
-    //             bold: true
-    //         }
-    //         function pad(n) {
-    //             return String(n).padStart(2, '0');
-    //         }
-    //         text: pad(new Date().getDate())
-    //         Timer {
-    //           interval: 1000
-    //             running: true
-    //             repeat: true
-    //             onTriggered: parent.text = parent.pad(new Date().getDate())
-    //         }
-    //     }
-    //
-    //     // Text {
-    //     //   Layout.alignment: Qt.AlignHCenter
-    //     //   padding: -3
-    //     //   color: "#444b6a"
-    //     //   font { pixelSize: parent.fontPixelSize }
-    //     //   text: "·"
-    //     // }
-    //
-    //     Text {
-    //         Layout.alignment: Qt.AlignHCenter
-    //         color: "#7aa2f7"
-    //         font {
-    //             pixelSize: parent.fontPixelSize + 2
-    //             bold: true
-    //         }
-    //         function pad(n) {
-    //             return String(n).padStart(2, '0');
-    //         }
-    //         text: pad(new Date().getMonth() + 1)
-    //         Timer {
-    //             interval: 1000
-    //             running: true
-    //             repeat: true
-    //             onTriggered: parent.text = parent.pad(new Date().getMonth() + 1)
-    //         }
-    //     }
-    //
-    //     // Text {
-    //     //   Layout.alignment: Qt.AlignHCenter
-    //     //   color: "#444b6a"
-    //     //   font { pixelSize: parent.fontPixelSize }
-    //     //   text: "·"
-    //     // }
-    //     //
-    //     // Text {
-    //     //   Layout.alignment: Qt.AlignHCenter
-    //     //   color: "#7aa2f7"
-    //     //   font { pixelSize: parent.fontPixelSize + 2; bold: true }
-    //     //   text: new Date().getFullYear()
-    //     //   Timer { interval: 60000; running: true; repeat: true; onTriggered: parent.text = new Date().getFullYear() }
-    //     // }
-    //
-    //     Text {
-    //         Layout.alignment: Qt.AlignHCenter
-    //         padding: -8
-    //         color: "#444b6a"
-    //         font {
-    //             pixelSize: parent.fontPixelSize + 12
-    //         }
-    //         text: "┉┉"
-    //     }
-    //
-    //     Text {
-    //         Layout.alignment: Qt.AlignHCenter
-    //         color: "#0db947"
-    //         font {
-    //             pixelSize: parent.fontPixelSize + 3
-    //             bold: true
-    //         }
-    //         function pad(n) {
-    //             return String(n).padStart(2, '0');
-    //         }
-    //         text: pad(new Date().getHours()) + "\n" + pad(new Date().getMinutes())
-    //         horizontalAlignment: Text.AlignHCenter
-    //         Timer {
-    //             interval: 1000
-    //             running: true
-    //             repeat: true
-    //             onTriggered: parent.text = parent.pad(new Date().getHours()) + "\n" + parent.pad(new Date().getMinutes())
-    //         }
-    //     }
-    // }
+    component ZoneRow: Row {
+        id: zoneRow
+        property string zone
+        property int offsetMinutes
+        readonly property date time: dateTime.inZone(offsetMinutes)
+        spacing: 8
+
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            width: 28
+            text: zoneRow.zone
+            color: "#a6adc8"
+            font {
+                pixelSize: 12
+                bold: true
+            }
+        }
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            width: 112
+            text: Qt.formatDateTime(zoneRow.time, dateTime.longFormat)
+            color: "#0db947"
+            font {
+                pixelSize: 16
+                bold: true
+            }
+        }
+        Text {
+            anchors.verticalCenter: parent.verticalCenter
+            text: Qt.formatDateTime(zoneRow.time, "ddd d MMM")
+            color: "#c6d0f5"
+            font.pixelSize: 11
+        }
+    }
+
+    Row {
+        id: content
+        anchors.centerIn: parent
+        spacing: 6
+
+        Tile {
+            text: Qt.formatDateTime(dateTime.now, dateTime.shortFormat)
+            textColor: "#0db947"
+        }
+
+        Tile {
+            text: Qt.formatDateTime(dateTime.now, "ddd dd-MM")
+            textColor: "#7aa2f7"
+        }
+    }
+
+    MouseArea {
+        anchors.fill: parent
+        cursorShape: Qt.PointingHandCursor
+        onClicked: dateTime.use12h = !dateTime.use12h
+    }
+
+    PopupWindow {
+        visible: hover.hovered
+        anchor.item: dateTime
+        anchor.edges: Edges.Bottom
+        anchor.gravity: Edges.Bottom
+        anchor.margins.top: 6
+
+        implicitWidth: card.implicitWidth + 32
+        implicitHeight: card.implicitHeight + 24
+        color: "transparent"
+        mask: Region {}   // don't steal mouse events (prevents flicker)
+
+        Rectangle {
+            anchors.fill: parent
+            radius: 10
+            color: "#ee1a1b26"
+            border.color: "#3b4261"
+            border.width: 1
+
+            Column {
+                id: card
+                anchors.centerIn: parent
+                spacing: 4
+
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: Qt.formatDateTime(dateTime.now, "dddd")
+                    color: "#7aa2f7"
+                    font {
+                        pixelSize: 16
+                        bold: true
+                    }
+                }
+                Text {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: Qt.formatDateTime(dateTime.now, "d MMMM yyyy")
+                    color: "#c6d0f5"
+                    font.pixelSize: 13
+                }
+                ZoneRow {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    zone: "IST"
+                    offsetMinutes: 330
+                }
+                ZoneRow {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    zone: "UTC"
+                    offsetMinutes: 0
+                }
+                Column {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    spacing: 4
+
+                    Text {
+                        anchors.horizontalCenter: parent.horizontalCenter
+                        text: Qt.formatDateTime(dateTime.now, "MMMM yyyy")
+                        color: "#7aa2f7"
+                        font {
+                            pixelSize: 13
+                            bold: true
+                        }
+                    }
+
+                    DayOfWeekRow {
+                        width: monthGrid.width
+                        locale: monthGrid.locale
+                        spacing: monthGrid.spacing
+                        padding: 0
+
+                        delegate: Text {
+                            required property string shortName
+                            text: shortName
+                            horizontalAlignment: Text.AlignHCenter
+                            color: "#a6adc8"
+                            font {
+                                pixelSize: 11
+                                bold: true
+                            }
+                        }
+                    }
+
+                    MonthGrid {
+                        id: monthGrid
+                        width: 220
+                        height: 150
+                        padding: 0
+                        spacing: 2
+                        locale: Qt.locale("en_GB") // weeks start on Monday
+                        month: dateTime.now.getMonth()
+                        year: dateTime.now.getFullYear()
+
+                        delegate: Rectangle {
+                            required property var model
+                            radius: 6
+                            color: model.today ? "#3b4261" : "transparent"
+                            opacity: model.month === monthGrid.month ? 1 : 0.3
+
+                            Text {
+                                anchors.centerIn: parent
+                                text: model.day
+                                color: model.today ? "#0db947" : "#c6d0f5"
+                                font {
+                                    pixelSize: 11
+                                    bold: model.today
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 }

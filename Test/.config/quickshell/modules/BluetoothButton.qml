@@ -1,6 +1,5 @@
 import Quickshell
 import Quickshell.Bluetooth
-import Quickshell.Io
 import QtQuick
 
 BarButton {
@@ -21,17 +20,6 @@ BarButton {
              : connectedCount > 0 ? "#7aa2f7"
              : "#c6d0f5"
 
-    // left click: toggle Bluetooth power
-    onClicked: manager.startDetached()
-
-    // right click: open the manager
-    Process {
-        id: manager
-        command: ["blueman-manager"]
-    }
-    MouseArea {
-        anchors.fill: parent
-        acceptedButtons: Qt.RightButton
-        onClicked: if (bt.adapter) bt.adapter.enabled = !bt.adapter.enabled
-    }
+    command: ["blueman-manager"]                              // left click: manager
+    onRightClicked: if (adapter) adapter.enabled = !adapter.enabled  // right click: power
 }

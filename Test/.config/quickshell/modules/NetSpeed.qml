@@ -25,24 +25,29 @@ Rectangle {
         return (b / 1024 / 1024 / 1024).toFixed(2) + "G/s";
     }
 
-    readonly property string display: showUpload
-        ? "󰇚 " + fmt(downSpeed) + "  󰕒 " + fmt(upSpeed)
-        : "󰇚 " + fmt(downSpeed)
+    readonly property string display: showUpload ? "󰇚 " + fmt(downSpeed) + "  󰕒 " + fmt(upSpeed) : "󰇚 " + fmt(downSpeed)
 
     // rounded to a multiple of 8, with a floor, so the bar doesn't jitter as digits change
-    readonly property real contentWidth: Math.max(showUpload ? 170 : 88,
-                                                  Math.ceil((label.implicitWidth + 24) / 8) * 8)
+    readonly property real contentWidth: Math.max(showUpload ? 170 : 88, Math.ceil((label.implicitWidth + 24) / 8) * 8)
 
     anchors.centerIn: parent
-    height: parent.height - 4
+    height: parent.height
     width: parent.width
-    radius: 6
-    color: "#1a1b26"
-    opacity: isHovered ? 0.9 : 0.7
+    radius: height / 2
+    color: isHovered ? "#2f334d" : "#1a1b26"
 
-    Behavior on opacity {
-        NumberAnimation { duration: 300; easing.type: Easing.InOutQuad }
+    Behavior on color {
+        ColorAnimation {
+            duration: 120
+        }
     }
+
+    // Behavior on opacity {
+    //     NumberAnimation {
+    //         duration: 300
+    //         easing.type: Easing.InOutQuad
+    //     }
+    // }
 
     HoverHandler {
         onHoveredChanged: net.isHovered = hovered

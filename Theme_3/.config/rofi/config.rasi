@@ -1,0 +1,8 @@
+configuration {
+  kb-remove-char-forward: "";
+  kb-custom-1: "Ctrl+d";
+  drun-match-fields: "name";
+}
+
+
+@theme "~/.config/rofi/themes/drun-translucent.rasi"

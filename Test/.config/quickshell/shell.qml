@@ -1,3 +1,4 @@
+pragma ComponentBehavior: Bound
 import Quickshell
 import QtQuick
 import Quickshell.Wayland
@@ -7,6 +8,7 @@ import Quickshell.Hyprland
 import "modules"
 import "component"
 import "clipboard"
+import "drawer"
 
 ShellRoot {
     id: root
@@ -27,6 +29,7 @@ ShellRoot {
             onCloseRequested: root.clipboardOpen = false
         }
     }
+
     Component.onCompleted: {
         Quickshell.iconTheme = "breeze-dark";
     }
@@ -47,6 +50,8 @@ ShellRoot {
     property var sidebarThickness: 32
     VolumeOSD {}
     BrightnessOSD {}
+    Drawer {}
+
     // NotificationPopups {}
     Variants {
         model: Quickshell.screens
@@ -65,13 +70,10 @@ ShellRoot {
             exclusiveZone: root.sidebarThickness
             implicitHeight: root.sidebarThickness
             WlrLayershell.namespace: "bar"
-            margins {
-                top: 4
-                left: 10
-                right: 10
-                bottom: 2
-            }
             color: "transparent"
+            margins {
+                top: 2
+            }
 
             Rectangle {
                 id: leftSideBarRect
@@ -104,7 +106,7 @@ ShellRoot {
 
                     Item {
                         Layout.fillWidth: true
-                        Layout.preferredWidth: 1      // same as the right zone = equal share
+                        Layout.preferredWidth: 1
                         Layout.fillHeight: true
                         clip: true
 
@@ -117,6 +119,8 @@ ShellRoot {
                                 color: 'transparent'
                                 // Layout.fillWidth: true
                                 Layout.preferredWidth: workspacesItem.dynamicWidth
+                                Layout.leftMargin: 8
+                                Layout.rightMargin: 8
 
                                 Layout.fillHeight: true
                                 Layout.minimumHeight: 15
@@ -135,67 +139,26 @@ ShellRoot {
                             }
 
                             Rectangle {
-                                id: secRect
-                                Layout.alignment: Qt.AlignVCenter
                                 color: 'transparent'
-                                Layout.preferredWidth: cpuMon.contentWidth
+                                Layout.preferredWidth: 40
+                                Layout.fillHeight: true
+                                Layout.minimumHeight: 15
+                                Layout.preferredHeight: 28
+
+                                InstalledApps {}
+                            }
+
+                            Rectangle {
+                                color: 'transparent'
+                                Layout.preferredWidth: systemRing.implicitWidth
                                 Layout.fillHeight: true
                                 Layout.minimumHeight: 15
                                 Layout.preferredHeight: 28
                                 Layout.leftMargin: 3
 
-                                Behavior on Layout.preferredWidth {
-                                    NumberAnimation {
-                                        duration: 150
-                                        easing.type: Easing.InOutQuad
-                                    }
-                                }
-
-                                CpuMonitor {
-                                    id: cpuMon
-                                }
-                            }
-
-                            Rectangle {
-                                id: tempRow
-                                Layout.alignment: Qt.AlignVCenter
-                                color: 'transparent'
-                                Layout.preferredWidth: tempMon.contentWidth
-                                Layout.fillHeight: true
-                                Layout.minimumHeight: 15
-                                Layout.preferredHeight: 28
-                                Layout.leftMargin: 0
-
-                                Behavior on Layout.preferredWidth {
-                                    NumberAnimation {
-                                        duration: 150
-                                        easing.type: Easing.InOutQuad
-                                    }
-                                }
-
-                                CPUTemp {
-                                    id: tempMon
-                                }
-                            }
-
-                            Rectangle {
-                                Layout.alignment: Qt.AlignVCenter
-                                color: 'transparent'
-                                Layout.preferredWidth: ramMon.contentWidth
-                                Layout.fillHeight: true
-                                Layout.minimumHeight: 15
-                                Layout.preferredHeight: 28
-                                Layout.leftMargin: 0
-
-                                Behavior on Layout.preferredWidth {
-                                    NumberAnimation {
-                                        duration: 150
-                                        easing.type: Easing.InOutQuad
-                                    }
-                                }
-
-                                RamUsage {
-                                    id: ramMon
+                                SystemRing {
+                                    id: systemRing
+                                    anchors.verticalCenter: parent.verticalCenter
                                 }
                             }
 
@@ -203,7 +166,6 @@ ShellRoot {
                                 Layout.alignment: Qt.AlignVCenter
                                 color: 'transparent'
 
-                                // fixed slot: height is fixed, width follows the icons, capped at 570
                                 Layout.preferredWidth: activeApps.implicitWidth
                                 Layout.maximumWidth: 570
                                 Layout.preferredHeight: 28
@@ -228,16 +190,18 @@ ShellRoot {
                             }
                         }
                     }
+
                     Item {
-                        Layout.fillWidth: true
-                        Layout.preferredWidth: 1
+                        Layout.fillWidth: false
+                        Layout.preferredWidth: clockWidget.implicitWidth
                         Layout.fillHeight: true
                         clip: true
                         DateTime {
+                            id: clockWidget
                             anchors.centerIn: parent
-                            // Layout.alignment: Qt.AlignHCenter
                         }
                     }
+
                     Item {
                         Layout.fillWidth: true
                         Layout.preferredWidth: 1
@@ -249,8 +213,7 @@ ShellRoot {
                             spacing: 4
                             Item {
                                 Layout.fillWidth: true
-                            }   // pushes future modules to the right edge
-                            // ...network, volume, battery, etc. go here later...
+                            }
 
                             Rectangle {
                                 Layout.alignment: Qt.AlignVCenter
@@ -270,60 +233,10 @@ ShellRoot {
                                     id: netMon
                                 }
                             }
-                            Brightness {
-                                Layout.alignment: Qt.AlignVCenter
-                            }
 
-                            Volume {
+                            StatusPill {
                                 Layout.alignment: Qt.AlignVCenter
-                            }
-
-                            BluetoothButton {
-                                Layout.alignment: Qt.AlignVCenter
-                            }
-
-                            WarpButton {
-                                Layout.alignment: Qt.AlignVCenter
-                            }
-
-                            Rectangle {
-                                Layout.alignment: Qt.AlignVCenter
-                                color: 'transparent'
-                                Layout.preferredWidth: wifiMon.contentWidth
-                                Layout.preferredHeight: 28
                                 Layout.leftMargin: 4
-
-                                Behavior on Layout.preferredWidth {
-                                    NumberAnimation {
-                                        duration: 150
-                                        easing.type: Easing.InOutQuad
-                                    }
-                                }
-
-                                Wifi {
-                                    id: wifiMon
-                                }
-                            }
-
-                            Rectangle {
-                                Layout.alignment: Qt.AlignVCenter
-                                color: 'transparent'
-                                Layout.preferredWidth: batMon.contentWidth
-                                Layout.preferredHeight: 28
-                                Layout.leftMargin: 4
-                                visible: true
-                                // visible: batMon.visible
-
-                                Behavior on Layout.preferredWidth {
-                                    NumberAnimation {
-                                        duration: 150
-                                        easing.type: Easing.InOutQuad
-                                    }
-                                }
-
-                                Battery {
-                                    id: batMon
-                                }
                             }
 
                             BarButton {
@@ -361,6 +274,7 @@ ShellRoot {
                             // }
 
                             BarButton {
+                                Layout.rightMargin: 8
                                 Layout.alignment: Qt.AlignVCenter
                                 label: "󰐥"
                                 command: ["wlogout"]
