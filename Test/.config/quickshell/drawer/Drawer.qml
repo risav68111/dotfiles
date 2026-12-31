@@ -157,8 +157,8 @@ PanelWindow {
                 anchors.fill: parent
                 anchors.margins: 5
                 clip: true
-                HomeCard {}
                 ControlPanelCard {}
+                HomeCard {}
                 MediaCard {}
                 SystemInfoCard {}
             }

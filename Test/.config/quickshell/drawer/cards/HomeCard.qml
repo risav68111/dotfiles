@@ -1,16 +1,32 @@
+import Quickshell
 import QtQuick
+import QtQuick.Controls
 
 // date time
 // system detail etc
 Item {
     Rectangle {
         id: home
+
         readonly property real offsetToBe: 80
-        readonly property real stokeWidth: 14
+        readonly property real vericleOffSet: 30
+        readonly property real stokeWidth: 6
+
+        readonly property string textColor: "#ffffff"
+        property bool use12h: false
+        readonly property date now: clock.date
 
         anchors.fill: parent
         radius: 30
         color: "#0B0E14"
+
+        function inZone(offsetMinutes) {
+            return new Date(now.getTime() + (offsetMinutes + now.getTimezoneOffset()) * 60000);
+        }
+        SystemClock {
+            id: clock
+            precision: SystemClock.Seconds
+        }
 
         Column {
             anchors.fill: parent
@@ -23,11 +39,13 @@ Item {
                 topLeftRadius: home.topLeftRadius
                 topRightRadius: home.topRightRadius
                 Canvas {
+                    id: secondsRing
                     anchors.centerIn: parent
-                    anchors.verticalCenterOffset: -30
+                    anchors.verticalCenterOffset: -home.vericleOffSet
                     height: Math.min(parent.height, parent.width) - home.offsetToBe
                     width: height
-                    property real progress: 0.45
+                    property real progress: Qt.formatDateTime(home.now, "ss") / 60
+                    onProgressChanged: requestPaint()
                     onPaint: {
                         let ctx = getContext("2d");
                         ctx.reset();
@@ -50,23 +68,33 @@ Item {
 
                 Rectangle {
                     anchors.centerIn: parent
-                    anchors.verticalCenterOffset: -30
-                    height: Math.min(parent.height, parent.width) - (home.offsetToBe + home.stokeWidth)
+                    anchors.verticalCenterOffset: -home.vericleOffSet
+                    height: secondsRing.height - (3 * home.stokeWidth)
                     width: height
-                    color: home.color
                     radius: width / 2
+                    color: insideClockHover.hovered ? "#0B0E24" : home.color
+                    HoverHandler {
+                        id: insideClockHover
+                    }
+                    Behavior on color {
+                        ColorAnimation {
+                            duration: 300
+                        }
+                    }
                     Column {
                         width: parent.width
                         anchors.horizontalCenter: parent.horizontalCenter
                         anchors.verticalCenter: parent.verticalCenter
                         anchors.verticalCenterOffset: -30
-                        // anchors.topMargin: 40
-                        spacing: -25
+                        spacing: -20
                         Text {
+                            // Component.onCompleted: {
+                            //     console.log( home.now.getTimezoneOffset());
+                            //     // console.log(typeof home.now.getTime(), home.now.getTime());
+                            // }
                             width: parent.width
                             horizontalAlignment: Text.AlignHCenter
-                            // anchors.centerIn: parent
-                            text: "13:18"
+                            text: Qt.formatDateTime(home.inZone(330), home.use12h ? "hh:mm AP" : "HH:mm").split(" ")[0]
                             color: "#ffffff"
                             font.family: "0xProto Nerd Font Mono"
                             font.pixelSize: 100
@@ -75,12 +103,10 @@ Item {
                         Text {
                             width: parent.width
                             horizontalAlignment: Text.AlignHCenter
-                            // anchors.centerIn: parent
-                            // anchors.verticalCenterOffset: -40
                             color: "#4C8DFF"
-                            text: "10"
+                            text: Qt.formatDateTime(home.now, home.use12h ? "ss AP" : "ss")
                             font.family: "0xProto Nerd Font Mono"
-                            font.pixelSize: 30
+                            font.pixelSize: 50
                             font.bold: false
                         }
                     }
@@ -97,53 +123,71 @@ Item {
                         Text {
                             anchors.verticalCenter: parent.verticalCenter
                             anchors.horizontalCenter: parent.horizontalCenter
-                            text: " Tuesday 29 December"
+                            text: " " + Qt.formatDateTime(home.now, "dddd dd-MM-yyyy")
                             font.pixelSize: 16
                             color: "#ffffff"
                             font.family: "0xProto Nerd Font Mono"
                         }
                     }
                 }
+
                 Rectangle {
                     anchors.horizontalCenter: parent.horizontalCenter
                     anchors.bottom: parent.bottom
-                    anchors.bottomMargin: home.offsetToBe / 4
+                    anchors.bottomMargin: ((cloakArea.height) - secondsRing.width) / 4
                     width: 180
-                    height: home.offsetToBe / 2
-                    color: "#161B24"
+                    height: home.vericleOffSet
+                    color: toggle12h.hovered ? "#1C1E44" : "#161B24"
+                    HoverHandler {
+                        id: toggle12h
+                    }
+                    Behavior on color {
+                        ColorAnimation {
+                            duration: 300
+                        }
+                    }
                     radius: width * 0.50
-                    Row {
+                    MouseArea {
                         anchors.fill: parent
-                        Rectangle {
-                            anchors.verticalCenter: parent.verticalCenter
-                            anchors.left: parent.left
-                            anchors.margins: height * 0.1
-                            height: parent.height * 0.9
-                            width: parent.width / 2
-                            radius: width * 0.30
-                            color: "#2563EB"
-                            Text {
-                                anchors.centerIn: parent
-                                text: "12h"
-                                color: "#ffffff"
-                                font.pixelSize: 18
+                        onClicked: home.use12h = !home.use12h
+                    }
+                    Rectangle {
+                        radius: width * 0.30
+                        anchors.verticalCenter: parent.verticalCenter
+                        x: home.use12h ? 0 : width
+                        height: parent.height * 0.9
+                        width: parent.width * 0.5
+                        HoverHandler {
+                            id: pillHover
+                        }
+                        Behavior on color {
+                            ColorAnimation {
+                                duration: 300
                             }
                         }
-                        Rectangle {
-                            anchors.verticalCenter: parent.verticalCenter
-                            anchors.right: parent.right
-                            anchors.margins: height * 0.1
-                            height: parent.height * 0.9
-                            width: parent.width / 2
-                            radius: width * 0.30
-                            color: "transparent"
-                            Text {
-                                anchors.centerIn: parent
-                                text: "24h"
-                                color: "#ffffff"
-                                font.pixelSize: 18
+                        color: pillHover.hovered ? "#1543EB" : "#2563EB"
+                        Behavior on x {
+                            NumberAnimation {
+                                duration: 100
                             }
                         }
+                    }
+
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.left: parent.left
+                        anchors.leftMargin: 30
+                        text: "12h"
+                        color: home.textColor
+                        font.pixelSize: 18
+                    }
+                    Text {
+                        anchors.verticalCenter: parent.verticalCenter
+                        anchors.right: parent.right
+                        anchors.rightMargin: 30
+                        text: "24h"
+                        color: home.textColor
+                        font.pixelSize: 18
                     }
                 }
             }
@@ -152,7 +196,6 @@ Item {
                 height: parent.height * 0.12
                 width: parent.width
                 color: "green"
-                // radius: parent.radius
             }
             Rectangle {
                 id: cardButton
