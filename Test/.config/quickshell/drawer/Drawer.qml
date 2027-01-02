@@ -157,7 +157,9 @@ PanelWindow {
                 anchors.fill: parent
                 anchors.margins: 5
                 clip: true
-                ControlPanelCard {}
+                ControlPanelCard {
+                    onDrawerClose: appDrawer.open = false
+                }
                 HomeCard {}
                 MediaCard {}
                 SystemInfoCard {}

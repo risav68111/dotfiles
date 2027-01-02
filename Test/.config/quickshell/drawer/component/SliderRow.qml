@@ -16,13 +16,13 @@ RowLayout {
         font.pixelSize: 16
     }
 
-    Rectangle {                   // track
+    Rectangle {
         Layout.fillWidth: true
         Layout.preferredHeight: 30
-        radius: 5
+        radius: width /2 
         color: "#2f334d"
 
-        Rectangle {               // filled part
+        Rectangle {
             width: parent.width * root.value
             height: parent.height
             radius: parent.radius
